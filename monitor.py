@@ -22,6 +22,7 @@ KEYWORDS = re.compile(
     r"\b(over|under|half[\s\-]*time|halftime|1st half|first half|2nd half|second half|ht)\b",
     re.IGNORECASE,
 )
+MIN_MONEY = 10000  # ειδοποίηση μόνο πάνω από αυτό το ποσό (€)
 # ======================
 
 FOLDER = Path(__file__).resolve().parent
@@ -43,6 +44,26 @@ READ_TABLE_JS = """
   return null;
 }
 """
+
+
+def parse_money(text):
+    """'12 500 €', '12,500', '12.500', '12.5K' -> 12500.0"""
+    t = re.sub(r"[^0-9.,KMkm]", "", text)
+    factor = 1
+    if t[-1:].lower() in ("k", "m"):
+        factor = 1000 if t[-1].lower() == "k" else 1000000
+        t = t[:-1]
+    # διαχωριστικό με 1-2 ψηφία στο τέλος = δεκαδικά
+    decimals = re.search(r"[.,](\d{1,2})$", t)
+    if decimals:
+        t = t[: decimals.start()]
+    digits = re.sub(r"\D", "", t)
+    if not digits:
+        return 0.0
+    value = float(digits)
+    if decimals:
+        value += float("0." + decimals.group(1))
+    return value * factor
 
 
 def send_telegram(text):
@@ -93,7 +114,13 @@ def save_seen(seen):
 
 def check(browser, seen):
     rows = read_rows(browser)
-    matches = [r for r in rows if KEYWORDS.search(r.get("Market", ""))]
+    matches = [
+        r for r in rows
+        if KEYWORDS.search(r.get("Market", ""))
+        and parse_money(r.get("Money", "")) > MIN_MONEY
+    ]
+    if rows:
+        logging.info("Δείγμα στήλης Money: %r", rows[0].get("Money"))
     logging.info("Γραμμές: %d, σχετικές: %d", len(rows), len(matches))
 
     for row in matches:
