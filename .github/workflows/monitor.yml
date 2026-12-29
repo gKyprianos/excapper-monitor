@@ -29,8 +29,8 @@ jobs:
           restore-keys: seen-
       - run: python monitor.py ${{ inputs.test && '--test' || '' }}
         env:
-          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAMTOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAMCHATID }}
       - uses: actions/cache/save@v5
         if: always() && hashFiles('seen.json') != ''
         with:
