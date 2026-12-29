@@ -1,0 +1,38 @@
+name: monitor
+
+on:
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Στείλε δοκιμαστικό μήνυμα"
+        type: boolean
+        default: false
+
+concurrency:
+  group: monitor
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install playwright requests
+      - run: playwright install --with-deps chromium
+      - uses: actions/cache/restore@v5
+        with:
+          path: seen.json
+          key: seen-${{ github.run_id }}
+          restore-keys: seen-
+      - run: python monitor.py ${{ inputs.test && '--test' || '' }}
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      - uses: actions/cache/save@v5
+        if: always() && hashFiles('seen.json') != ''
+        with:
+          path: seen.json
+          key: seen-${{ github.run_id }}
