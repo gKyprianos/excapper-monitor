@@ -22,7 +22,7 @@ KEYWORDS = re.compile(
     r"\b(over|under|half[\s\-]*time|halftime|1st half|first half|2nd half|second half|ht)\b",
     re.IGNORECASE,
 )
-MIN_MONEY = 5000  # ειδοποίηση μόνο πάνω από αυτό το ποσό (€)
+MIN_MONEY = 10000  # ειδοποίηση μόνο πάνω από αυτό το ποσό (€)
 # ======================
 
 FOLDER = Path(__file__).resolve().parent
