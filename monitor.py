@@ -125,7 +125,7 @@ def check(browser, seen):
 
     for row in matches:
         # Νέα πτώση στην απόδοση = νέα ειδοποίηση
-        key = "|".join(row.get(k, "") for k in ("League", "Teams", "Market", "Current Odds"))
+        key = "|".join(row.get(k, "") for k in ("League", "Teams"))
         if key in seen:
             continue
         e = {k: html.escape(v) for k, v in row.items()}
